@@ -284,7 +284,7 @@ class TestFromJson(unittest.TestCase):
     def test_simpletext_serialize_deserialize(self):
         original = xc.SimpleText(text='Deserialize Test', attributes={'key': 'value'})
         elem = original.to_elem(Element('simpletext'))
-        reconstructed = xc.SimpleText.from_serial(elem)
+        reconstructed = xc.SimpleText.create_from_element(elem)
         self.assertIsInstance(reconstructed, xc.SimpleText)
         self.assertEqual(reconstructed, original)
 
@@ -368,7 +368,7 @@ class TestFromJson(unittest.TestCase):
             )
         )
         elem = original.to_elem(Element('target'))
-        reconstructed = xc.Target.from_serial(elem)
+        reconstructed = xc.Target.create_from_element(elem)
         self.assertEqual(reconstructed, original)
 
     ######################################################################################
@@ -423,7 +423,7 @@ class TestFromJson(unittest.TestCase):
     def test_Link_xml_loop(self):
         original = create_link('path1')
         data = original.to_elem(Element('link'))
-        reconstructed = xc.Link.from_serial(data)
+        reconstructed = xc.Link.create_from_element(data)
         self.assertIsInstance(reconstructed, xc.Link)
         self.assertEqual(reconstructed, original)
 

@@ -232,7 +232,7 @@ class Test_X3ml_Classes(unittest.TestCase):
         elem = ElementPath('test/source_node','ABC')
         SubElementPath(elem, 'target_node/entity/type').text = 'XYZ'
 
-        testee = XC.Domain.from_serial(elem)
+        testee = XC.Domain.create_from_element(elem)
 
         self.assertEqual(testee.path, 'ABC')
         self.assertEqual(testee.entity, 'XYZ')

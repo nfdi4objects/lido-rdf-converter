@@ -2,6 +2,7 @@ from xml.etree.ElementTree import Element, ElementTree, indent, SubElement, pars
 from dataclasses import dataclass, field
 from typing import  List
 from libs.json_serializer import to_json, from_json
+import xml.etree.ElementTree as ET
 
 def SumElementList(elem: Element, subpath:list) -> Element:
     if len(subpath) > 0:
@@ -61,7 +62,7 @@ class X3Base(JSON_Serializer):
         return self.__dict__ == value.__dict__
     
     @classmethod
-    def from_serial(cls, elem: Element, *args, **kw):
+    def create_from_element(cls, elem: Element, *args, **kw):
         obj = cls(*args, **kw)
         if NN(elem):
             obj.from_elem(elem)
@@ -119,7 +120,7 @@ class Source(X3Base):
 
     def from_elem(self, elem: Element):
         X3Base.from_elem(self, elem)
-        self.source_schema = SimpleText.from_serial(elem.find('source_info/source_schema'))
+        self.source_schema = SimpleText.create_from_element(elem.find('source_info/source_schema'))
         return self
 
     def to_elem(self, elem: Element):
@@ -137,7 +138,7 @@ class Target(X3Base):
 
     def from_elem(self, elem: Element):
         X3Base.from_elem(self, elem)
-        self.target_schema = SimpleText.from_serial(elem.find('target_info/target_schema'))
+        self.target_schema = SimpleText.create_from_element(elem.find('target_info/target_schema'))
         return self
 
     def to_elem(self, elem: Element):
@@ -169,7 +170,7 @@ class Comment(X3Base):
 
     def from_elem(self, elem: Element):
         X3Base.from_elem(self, elem)
-        self.rationale = SimpleText.from_serial(elem.find('rationale'))
+        self.rationale = SimpleText.create_from_element(elem.find('rationale'))
         self.type = elem.get('type', '')
         return self
 
@@ -235,12 +236,12 @@ class Info(X3Base):
 
     def from_elem(self, elem: Element):
         X3Base.from_elem(self, elem)
-        self.title = SimpleText.from_serial(elem.find('title'))
-        self.general_description = SimpleText.from_serial(elem.find('general_description'))
-        self.source = Source.from_serial(elem.find('source'))
-        self.target = Target.from_serial(elem.find('target'))
-        self.mapping_info = MappingInfo.from_serial(elem.find('mapping_info'))
-        self.example_data_info = ExampleDataInfo.from_serial(elem.find('example_data_info'))
+        self.title = SimpleText.create_from_element(elem.find('title'))
+        self.general_description = SimpleText.create_from_element(elem.find('general_description'))
+        self.source = Source.create_from_element(elem.find('source'))
+        self.target = Target.create_from_element(elem.find('target'))
+        self.mapping_info = MappingInfo.create_from_element(elem.find('mapping_info'))
+        self.example_data_info = ExampleDataInfo.create_from_element(elem.find('example_data_info'))
         return self
 
     def to_elem(self, elem: Element):
@@ -322,7 +323,7 @@ class Entity(X3Base):
     def from_elem(self, elem: Element | None):
         X3Base.from_elem(self, elem)
         self.type = getText(elem.find('type'))
-        self.instance_info = [InstanceInfo.from_serial(x) for x in elem.findall('instance_info')]
+        self.instance_info = [InstanceInfo.create_from_element(x) for x in elem.findall('instance_info')]
         return self
 
     def to_elem(self, elem: Element):
@@ -341,8 +342,8 @@ class TargetNode(X3Base):
 
     def from_elem(self, elem: Element, **kw):
         X3Base.from_elem(self, elem)
-        self.conditions = [Equals.from_serial(x) for x in elem.findall('if/or/if/equals')]
-        self.entity = Entity.from_serial(elem.find('entity'))
+        self.conditions = [Equals.create_from_element(x) for x in elem.findall('if/or/if/equals')]
+        self.entity = Entity.create_from_element(elem.find('entity'))
         return self
 
     def to_elem(self, elem: Element):
@@ -387,9 +388,9 @@ class Domain(X3Base):
 
     def from_elem(self, elem: Element):
         X3Base.from_elem(self, elem)
-        self.sourceNode = SimpleText.from_serial(elem.find('source_node'))
-        self.targetNode = TargetNode.from_serial(elem.find('target_node'))
-        self.comments = [Comment.from_serial(x) for x in elem.findall('comments/comment')]
+        self.sourceNode = SimpleText.create_from_element(elem.find('source_node'))
+        self.targetNode = TargetNode.create_from_element(elem.find('target_node'))
+        self.comments = [Comment.create_from_element(x) for x in elem.findall('comments/comment')]
         self.title = self.get_title()
         return self
 
@@ -423,8 +424,8 @@ class NR(X3Base):
         return self
 
     def from_elem(self, elem: Element):
-        self.node = SimpleText.from_serial(elem.find('node'))
-        self.relation = SimpleText.from_serial(elem.find('relation'))
+        self.node = SimpleText.create_from_element(elem.find('node'))
+        self.relation = SimpleText.create_from_element(elem.find('relation'))
         return elem
 
     @classmethod
@@ -449,8 +450,8 @@ class SourceRelation(X3Base):
         X3Base.from_elem(self, elem)
         rs = elem.findall('relation')
         ns = elem.findall('node')
-        self.relation = SimpleText.from_serial(rs.pop(0))
-        self.nodes = [NR(SimpleText.from_serial(n), SimpleText.from_serial(r)) for n, r in zip(ns, rs)]
+        self.relation = SimpleText.create_from_element(rs.pop(0))
+        self.nodes = [NR(SimpleText.create_from_element(n), SimpleText.create_from_element(r)) for n, r in zip(ns, rs)]
         return self
 
     def to_elem(self, elem: Element):
@@ -473,8 +474,8 @@ class TargetExtension:
     relationship: Relationship = field(default_factory=Relationship)
 
     def deserialize(self, elem: Element):
-        self.entity = Entity.from_serial(elem.find('entity'))
-        self.relationship = Relationship.from_serial(elem.find('relationship'))
+        self.entity = Entity.create_from_element(elem.find('entity'))
+        self.relationship = Relationship.create_from_element(elem.find('relationship'))
         return self
 
     def serialize(self, elem: Element):
@@ -514,13 +515,13 @@ class TargetRelation(X3Base):
     def from_elem(self, elem: Element):
         X3Base.from_elem(self, elem)
   
-        self.conditions = [Equals.from_serial(x) for x in elem.findall('if/or/if/equals')]
+        self.conditions = [Equals.create_from_element(x) for x in elem.findall('if/or/if/equals')]
         rsElems = elem.findall('relationship')
         if len(rsElems) > 0:
-            self.relationship = Relationship.from_serial(rsElems.pop(0))
+            self.relationship = Relationship.create_from_element(rsElems.pop(0))
             enElems = elem.findall('entity')
             if len(enElems) == len(rsElems):
-                self.extensions = [TargetExtension(Entity.from_serial(e), Relationship.from_serial(r)) for e, r in zip(enElems, rsElems)]
+                self.extensions = [TargetExtension(Entity.create_from_element(e), Relationship.create_from_element(r)) for e, r in zip(enElems, rsElems)]
         return self
 
 @dataclass
@@ -536,9 +537,9 @@ class Path(X3Base):
 
     def from_elem(self, elem: Element):
         X3Base.from_elem(self, elem)
-        self.sourceRelation = SourceRelation.from_serial(elem.find('source_relation'))
-        self.targetRelation = TargetRelation.from_serial(elem.find('target_relation'))
-        self.comments = [Comment.from_serial(x) for x in elem.findall('comments/comment')]
+        self.sourceRelation = SourceRelation.create_from_element(elem.find('source_relation'))
+        self.targetRelation = TargetRelation.create_from_element(elem.find('target_relation'))
+        self.comments = [Comment.create_from_element(x) for x in elem.findall('comments/comment')]
         self.title = self.get_title()
         return self
 
@@ -583,9 +584,9 @@ class Range(X3Base):
 
     def from_elem(self, elem: Element):
         X3Base.from_elem(self, elem)
-        self.sourceNode = SimpleText.from_serial(elem.find('source_node'))
-        self.targetNode = TargetNode.from_serial(elem.find('target_node'))
-        self.comments = [Comment.from_serial(x) for x in elem.findall('comments/comment')]
+        self.sourceNode = SimpleText.create_from_element(elem.find('source_node'))
+        self.targetNode = TargetNode.create_from_element(elem.find('target_node'))
+        self.comments = [Comment.create_from_element(x) for x in elem.findall('comments/comment')]
         return self
 
     def to_elem(self, elem: Element):
@@ -603,17 +604,22 @@ class Link(X3Base):
     '''Class for link elements'''
     path: Path = field(default_factory=Path)
     range: Range = field(default_factory=Range)
+    comment: str = ''
     skip: bool = False  
     
     def from_elem(self, elem: Element):
         X3Base.from_elem(self, elem)
+        self.comment = next((x.text for x in elem if x.tag is ET.Comment), '')
+
         self.skip = elem.get('skip', 'false').lower() == 'true'
-        self.path = Path.from_serial(elem.find('path'))
-        self.range = Range.from_serial(elem.find('range'))
+        self.path = Path.create_from_element(elem.find('path'))
+        self.range = Range.create_from_element(elem.find('range'))
         return self
 
     def to_elem(self, elem: Element):
         X3Base.to_elem(self, elem)
+        if self.comment:
+            elem.append(ET.Comment(self.comment))
         if self.skip:
             elem.set('skip', str(self.skip).lower())
         self.path.to_elem(SubElement(elem, 'path'))
@@ -625,18 +631,23 @@ class Mapping(X3Base):
     '''Class for mapping elements'''
     domain: Domain = field(default_factory=Domain)
     links: List[Link] = field(default_factory=list)
+    comment: str = ''
     skip: bool = False  
     
     def from_elem(self, elem: Element):
+        self.comment = next((x.text for x in elem if x.tag is ET.Comment), '')
+         
         X3Base.from_elem(self, elem)
         self.skip = elem.get('skip', 'false').lower() == 'true'
   
-        self.domain = Domain.from_serial(elem.find('domain'))
-        self.links = [Link.from_serial(x) for x in elem.findall('link')]
+        self.domain = Domain.create_from_element(elem.find('domain'))
+        self.links = [Link.create_from_element(x) for x in elem.findall('link')]
         return self
 
     def to_elem(self, elem: Element):
         X3Base.to_elem(self, elem)
+        if self.comment:
+            elem.append(ET.Comment(self.comment))
         if self.skip:
             elem.set('skip', str(self.skip).lower())
         self.domain.to_elem(SubElement(elem, 'domain'))
@@ -656,9 +667,9 @@ class X3ml(X3Base):
 
     def from_elem(self, elem: Element):
         X3Base.from_elem(self, elem)
-        self.info = Info.from_serial(elem.find('info'))
-        self.namespaces = [Namespace.from_serial(x) for x in elem.findall('./namespaces/namespace')]
-        self.mappings = [Mapping.from_serial(x) for x in elem.findall('./mappings/mapping')]
+        self.info = Info.create_from_element(elem.find('info'))
+        self.namespaces = [Namespace.create_from_element(x) for x in elem.findall('./namespaces/namespace')]
+        self.mappings = [Mapping.create_from_element(x) for x in elem.findall('./mappings/mapping')]
         return self
 
     def to_elem(self, elem: Element):
@@ -694,7 +705,7 @@ class Instance_Generator(X3Base):
 def loadX3ml(filePath='../defaultMapping.x3ml'):
     '''Loads an X3ML model from a file'''
     tree = parse(filePath)
-    return X3ml.from_serial(tree.getroot())
+    return X3ml.create_from_element(tree.getroot())
 
 def storeX3ml(model: X3ml, filePath='download.x3ml'):
     '''Stores an X3ML model to a file'''

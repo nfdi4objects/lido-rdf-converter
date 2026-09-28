@@ -142,21 +142,24 @@
               <div class="accordion-body">
 
                 <div class="container-fluid">
-                  <label for="fname">Title:</label>
-                  <input class="form-control" type="text" name="S-title" :id="i" v-model="mapping.domain.title">
-                  <label for="fname">Path:</label>
-                  <input class="form-control" list="DLLidoClasses" type="text" name="S-path" :id="i" v-model="mapping.domain.sourceNode.text">
-                  <label for="lname">Entity:</label>
-                  <input class="form-control" list="DLCidocClasses" type="text" name="S-type" :id="i" v-model="mapping.domain.targetNode.entity.type">
-                  <p>
+                  <label :for="i">Title:</label>
+                  <input class="form-control" type="text" placeholder="optional title" :id="i" v-model="mapping.domain.title">
+                  <label :for="i">Path:</label>
+                  <input class="form-control" list="DLLidoClasses" type="text" placeholder="LIDO path" :id="i" v-model="mapping.domain.sourceNode.text">
+                  <label :for="i">Entity:</label>
+                  <input class="form-control" list="DLCidocClasses" type="text" placeholder="CIDO-CRM entity" :id="i" v-model="mapping.domain.targetNode.entity.type">
+                  <label :for="i">XML-Comment:</label>
+                  <input class="form-control" type="text" placeholder="optional XML comment" :id="i" v-model="mapping.comment">
+                  <div class="form-check">
+                    <label class="form-check-label" :for="i">Skip</label>
+                    <input class="form-check-input" type="checkbox" value="" :id="i" v-model="mapping.skip">
+                  </div>
+                 <p>
                     <button type="button" class="btn btn-primary btn-sm" @click="openMappingConditionEditor" :iM="i" title="Opens the condition editor.">Conditions</button>
                     <button type="button" class="btn btn-primary btn-sm" @click="addLink" :iM="i" title="Add a new link to the rule.">Add Link</button>
                     <button type="button" class="btn btn-primary btn-sm" @click="deleteMapping" :iM="i" title="Delete this rule.">Delete</button>
-                  <div class="form-check">
-                    <input class="form-check-input" type="checkbox" value="" :id="'Mapskip' + i" v-model="mapping.skip">
-                    <label class="form-check-label" :for="'Mapskip' + i">Skip</label>
-                  </div>
-
+                  </p>
+ 
                 </div>
 
                 <div class="accordion accordion-flush" :id="'LA' + i">
@@ -169,14 +172,16 @@
                     <div :id="'D' + j" class="accordion-collapse collapse hide" :aria-labelledby="'L' + j" :data-bs-parent="'#LA' + i">
                       <div class="accordion-body">
                         <form method="post">
-                          <label for="fname">Title:</label>
-                          <input class="form-control" type="text" name="P-title" :id="i" v-model="link.path.title">
-                          <label for="fname">Path:</label>
-                          <input class="form-control" list="DLLidoClasses" type="text" :pid="i" :id="j" v-model="link.path.sourceRelation.relation.text" v-on:input="applyPathChange">
-                          <label for="lname">Property:</label>
-                          <input class="form-control" list="DLCidocProperties" type="text" name="P-type" :id="j" v-model="link.path.targetRelation.relationship.text">
-                          <label for="lname">Entity:</label>
-                          <input class="form-control" list="DLCidocClasses" type="text" name="P-type" :id="j" v-model="link.range.targetNode.entity.type">
+                          <label :for="'Title' + i + '-' + j">Title:</label>
+                          <input class="form-control" type="text" name="P-title" :id="'Title' + i + '-' + j" v-model="link.path.title">
+                          <label :for="'Path' + i + '-' + j">Path:</label>
+                          <input class="form-control" list="DLLidoClasses" type="text" :pid="i" :id="'Path' + i + '-' + j" v-model="link.path.sourceRelation.relation.text" v-on:input="applyPathChange">
+                          <label :for="'Property' + i + '-' + j">Property:</label>
+                          <input class="form-control" list="DLCidocProperties" type="text" name="P-type" :id="'Property' + i + '-' + j" v-model="link.path.targetRelation.relationship.text">
+                          <label :for="'Entity' + i + '-' + j">Entity:</label>
+                          <input class="form-control" list="DLCidocClasses" type="text" name="P-type" :id="'Entity' + i + '-' + j" v-model="link.range.targetNode.entity.type">
+                          <label :for="'Comment' + i + '-' + j">XML-Comment:</label>
+                          <input class="form-control" type="text" name="C-title" :id="'Comment' + i + '-' + j" v-model="link.comment">
                           <div class="form-check">
                             <input class="form-check-input" type="checkbox" value="" :id="'LinkSkip' + i +'-' + j" v-model="link.skip">
                             <label class="form-check-label" :for="'LinkSkip' + i +'-' + j">Skip</label>

@@ -1,3 +1,4 @@
+from platform import node
 import xml.etree.ElementTree as ET
 import libs.LidoRDFConverter as LRC
 from pathlib import Path
@@ -63,7 +64,9 @@ def json_to_x3ml():
 def x3mlstr_to_resonse(x3ml_str):
     if x3ml_str:
         response_object = {'status': 'success'}
-        model = X3ml.from_serial(ET.XML(x3ml_str))
+        parser = ET.XMLParser(target=ET.TreeBuilder(insert_comments=True))
+        root = ET.fromstring(x3ml_str, parser=parser)
+        model = X3ml.create_from_element(root)
         response_object['jsonX3ml'] = json.dumps(model.toJSON(), indent=2)
         return jsonify(response_object)
     return jsonify({'status': 'failed', 'message': 'No mapping data provided!'})
