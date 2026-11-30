@@ -171,14 +171,14 @@ def test_mappings_from_str_parsing_simple():
         <link>
           <path>
             <source_relation>
-              <relation>lido:recordWrap</relation>
+              <relation>lido:recordID</relation>
             </source_relation>
             <target_relation>
               <relationship>http://predicate</relationship>
             </target_relation>
           </path>
           <range>
-            <source_node>lido:recordID</source_node>
+            <source_node>lido:recordWrap</source_node>
             <target_node>
               <entity>
                 <type>http://object</type>
