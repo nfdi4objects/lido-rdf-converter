@@ -442,7 +442,7 @@ def mapping_list(elem) -> list:
                 if predicate_ExP := ExP.fromElements(link_elem.find(PATH_SRR_PATH), link_elem.find(PATH_TRR_PATH), SourceMode.P):
                     varStr = find_var(link_elem)
                     genStr = find_gen(link_elem)
-                    if object_ExP := ExP.fromElements(link_elem.find(RANGE_SN_PATH), link_elem.find(RANGE_ET_PATH), SourceMode.O, varStr, genStr):
+                    if object_ExP := ExP.fromElements(link_elem.find(PATH_SRR_PATH), link_elem.find(RANGE_ET_PATH), SourceMode.O, varStr, genStr):
                         po = PO(P=predicate_ExP, O=object_ExP)
                         for elemO in link_elem.findall(PATH_COND_PATH):
                             po.condition.add(elemO.text, elemO.get('value'))
