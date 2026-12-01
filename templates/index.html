@@ -504,15 +504,19 @@
     function runMappings() {
       // Triggers the transformation lido + x3ml => ttl
       // and loads the result into the RDF editor.
-      format = app.formatKey
-      data = { type: '/run_mappings', data: lidoEditor.getValue(), x3ml: app.x3ml, format: format, useBlankNode: app.useBlankNode }
-      post('run_mappings', data)
+      const payload = { 
+        type: '/run_mappings', 
+        data: lidoEditor.getValue(), 
+        x3ml: app.x3ml, 
+        format: app.formatKey, 
+        useBlankNode: app.useBlankNode 
+      }
+      post('run_mappings', payload)
         .then(res => res.json())
-        .then(s => {
-          format = s.format;
-          var mode = modelist.getModeForPath("dummy." + app.modeFormatKeys.get(format));
-          rdfEditor.session.setMode(mode.mode);
-          rdfEditor.setValue(s.text, -1);
+        .then(json_data => {
+          const modeObj = modelist.getModeForPath("dummy." + app.modeFormatKeys.get(json_data.format));
+          rdfEditor.session.setMode(modeObj.mode);
+          rdfEditor.setValue(json_data.text, -1);
         });
     }
 
